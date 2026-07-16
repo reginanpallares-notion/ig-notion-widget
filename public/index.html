@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Preview de Instagram</title>
+<style>
+  :root{
+    --ig-border:#dbdbdb;
+    --ig-bg:#fafafa;
+    --ig-text:#262626;
+    --ig-gray:#8e8e8e;
+    --ig-blue:#0095f6;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--ig-bg);
+    color:var(--ig-text);
+  }
+  .phone{
+    max-width:420px;
+    margin:0 auto;
+    background:#fff;
+    min-height:100vh;
+    border-left:1px solid var(--ig-border);
+    border-right:1px solid var(--ig-border);
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 16px;
+    border-bottom:1px solid var(--ig-border);
+    font-weight:600;
+    font-size:18px;
+  }
+  .profile-head{
+    display:flex;
+    align-items:center;
+    padding:16px;
+    gap:20px;
+  }
+  .avatar{
+    width:86px;height:86px;border-radius:50%;
+    object-fit:cover;
+    background:linear-gradient(135deg,#feda75,#d62976,#4f5bd5);
+    padding:2px;
+  }
+  .avatar-inner{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#eee;}
+  .stats{display:flex;gap:22px;flex:1;justify-content:space-around;text-align:center;}
+  .stats div b{display:block;font-size:17px;}
+  .stats div span{font-size:13px;color:var(--ig-text);}
+  .bio-block{padding:0 16px 12px;}
+  .bio-block .name{font-weight:600;font-size:14px;}
+  .bio-block .bio-text{font-size:14px;white-space:pre-line;line-height:1.35;}
+  .bio-block a{color:#00376b;font-weight:600;text-decoration:none;font-size:14px;}
+  .highlights{
+    display:flex;gap:16px;padding:6px 16px 16px;overflow-x:auto;
+  }
+  .highlight{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;}
+  .highlight-circle{
+    width:62px;height:62px;border-radius:50%;
+    border:1px solid var(--ig-border);
+    padding:3px;
+  }
+  .highlight-circle img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#efefef;}
+  .highlight span{font-size:12px;color:var(--ig-text);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tabs{display:flex;border-top:1px solid var(--ig-border);}
+  .tab{
+    flex:1;text-align:center;padding:12px 0;font-size:12px;font-weight:600;letter-spacing:.5px;
+    color:var(--ig-gray);border-top:1px solid transparent;cursor:pointer;
+  }
+  .tab.active{color:var(--ig-text);border-top:1px solid var(--ig-text);}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;}
+  .cell{
+    position:relative;aspect-ratio:1/1;overflow:hidden;background:#eee;cursor:pointer;
+  }
+  .cell img,.cell video{width:100%;height:100%;object-fit:cover;display:block;}
+  .badge{
+    position:absolute;top:6px;right:6px;color:#fff;filter:drop-shadow(0 0 2px rgba(0,0,0,.6));
+  }
+  .pin-badge{
+    position:absolute;top:6px;left:6px;color:#fff;filter:drop-shadow(0 0 2px rgba(0,0,0,.6));
+  }
+  /* Modal */
+  .overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.9);
+    display:none;align-items:center;justify-content:center;z-index:50;flex-direction:column;
+  }
+  .overlay.open{display:flex;}
+  .post-card{
+    background:#fff;width:100%;max-width:420px;max-height:92vh;overflow-y:auto;border-radius:8px;
+  }
+  .post-header{display:flex;align-items:center;gap:10px;padding:10px 12px;}
+  .post-header img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#eee;}
+  .post-header b{font-size:13px;}
+  .post-close{
+    position:absolute;top:14px;right:14px;color:#fff;font-size:28px;cursor:pointer;line-height:1;z-index:60;
+  }
+  .slider{position:relative;background:#000;}
+  .slider-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;}
+  .slider-track::-webkit-scrollbar{display:none;}
+  .slide{min-width:100%;scroll-snap-align:start;aspect-ratio:1/1;background:#000;}
+  .slide img,.slide video{width:100%;height:100%;object-fit:contain;}
+  .dots{display:flex;gap:5px;justify-content:center;padding:8px 0;}
+  .dot{width:5px;height:5px;border-radius:50%;background:#c7c7c7;}
+  .dot.active{background:#4b9ce2;}
+  .post-actions{display:flex;align-items:center;gap:14px;padding:10px 12px 4px;}
+  .icon-btn{width:24px;height:24px;cursor:pointer;}
+  .likes-row{padding:4px 12px;font-size:13px;font-weight:600;}
+  .caption-row{padding:2px 12px 4px;font-size:14px;line-height:1.35;}
+  .caption-row b{margin-right:6px;}
+  .hashtags-row{padding:0 12px 6px;font-size:13px;color:#00376b;}
+  .date-row{padding:0 12px 14px;font-size:11px;color:var(--ig-gray);text-transform:uppercase;letter-spacing:.3px;}
+  .empty{padding:60px 20px;text-align:center;color:var(--ig-gray);font-size:14px;}
+</style>
+</head>
+<body>
+
+<div class="phone" id="app">
+  <div class="empty">Cargando tu feed…</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <span class="post-close" id="closeBtn">&times;</span>
+  <div class="post-card" id="postCard"></div>
+</div>
+
+<script>
+const API_URL = "/api/content";
+
+function iconHeart(){return `<svg class="icon-btn" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`}
+function iconComment(){return `<svg class="icon-btn" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`}
+function iconShare(){return `<svg class="icon-btn" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`}
+function iconSave(){return `<svg class="icon-btn" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="2" style="margin-left:auto"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`}
+function iconReel(){return `<svg class="badge" width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M17 10.5V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3.5l4 4v-11z"/></svg>`}
+function iconCarousel(){return `<svg class="badge" width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M22 3H9a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1zM6 7H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-2"/></svg>`}
+function iconPin(){return `<svg class="pin-badge" width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l1.5 5.5L19 9l-4.5 3.5L16 18l-4-3.5L8 18l1.5-5.5L5 9l5.5-1.5z"/></svg>`}
+
+function fmtDate(iso){
+  if(!iso) return "";
+  const d = new Date(iso);
+  return d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+}
+function fmtLikes(n){
+  if(n>=1000) return (n/1000).toFixed(n%1000===0?0:1)+" mil";
+  return String(n);
+}
+
+async function init(){
+  const app = document.getElementById("app");
+  let data;
+  try{
+    const res = await fetch(API_URL);
+    data = await res.json();
+    if(data.error) throw new Error(data.error);
+  }catch(e){
+    app.innerHTML = `<div class="empty">No se pudo cargar el feed.<br><small>${e.message}</small></div>`;
+    return;
+  }
+
+  const { profile, posts } = data;
+  const p = profile || {};
+
+  app.innerHTML = `
+    <div class="topbar"><span>${p.usuario ? "@"+p.usuario : "perfil"}</span><span>&#9662;</span></div>
+    <div class="profile-head">
+      <div class="avatar"><img class="avatar-inner" src="${p.fotoPerfil||''}" onerror="this.style.opacity=0"/></div>
+      <div class="stats">
+        <div><b>${posts.length}</b><span>publicaciones</span></div>
+        <div><b>—</b><span>seguidores</span></div>
+        <div><b>—</b><span>seguidos</span></div>
+      </div>
+    </div>
+    <div class="bio-block">
+      <div class="name">${p.nombre||""}</div>
+      <div class="bio-text">${p.bio||""}</div>
+      ${p.sitioWeb ? `<a href="${p.sitioWeb}" target="_blank">${p.sitioWeb.replace(/^https?:\/\//,'')}</a>` : ""}
+    </div>
+    ${p.highlights && p.highlights.length ? `
+    <div class="highlights">
+      ${p.highlights.map(h=>`
+        <div class="highlight">
+          <div class="highlight-circle"><img src="${h.foto||''}" onerror="this.style.background='#efefef'"/></div>
+          <span>${h.nombre||""}</span>
+        </div>`).join("")}
+    </div>` : ""}
+    <div class="tabs">
+      <div class="tab active">&#9638; GRID</div>
+      <div class="tab">&#9654; REELS</div>
+    </div>
+    <div class="grid" id="grid"></div>
+  `;
+
+  const grid = document.getElementById("grid");
+  if(posts.length === 0){
+    grid.outerHTML = `<div class="empty">Aún no hay contenido publicado en el Content Database.</div>`;
+    return;
+  }
+
+  posts.forEach((post, idx)=>{
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    const cover = post.formato === "Reel" ? (post.portada || post.images[0]) : post.images[0];
+    cell.innerHTML = `
+      <img src="${cover||''}" loading="lazy" onerror="this.style.background='#eee'"/>
+      ${post.formato==="Reel" ? iconReel() : ""}
+      ${post.formato==="Carrusel" ? iconCarousel() : ""}
+      ${post.fijado ? iconPin() : ""}
+    `;
+    cell.addEventListener("click", ()=>openPost(post, p));
+    grid.appendChild(cell);
+  });
+}
+
+function openPost(post, profile){
+  const overlay = document.getElementById("overlay");
+  const card = document.getElementById("postCard");
+  const slides = post.images.length ? post.images : [post.portada];
+
+  card.innerHTML = `
+    <div class="post-header">
+      <img src="${profile.fotoPerfil||''}"/>
+      <b>${profile.usuario ? "@"+profile.usuario : ""}</b>
+    </div>
+    <div class="slider">
+      <div class="slider-track" id="track">
+        ${slides.map(src => `
+          <div class="slide">
+            ${post.formato==="Reel" ? `<video src="${src}" controls playsinline></video>` : `<img src="${src}"/>`}
+          </div>`).join("")}
+      </div>
+    </div>
+    ${slides.length>1 ? `<div class="dots">${slides.map((_,i)=>`<div class="dot ${i===0?'active':''}"></div>`).join("")}</div>` : ""}
+    <div class="post-actions">
+      ${iconHeart()}${iconComment()}${iconShare()}${iconSave()}
+    </div>
+    <div class="likes-row">${fmtLikes(post.likes)} Me gusta</div>
+    <div class="caption-row"><b>${profile.usuario||""}</b>${post.caption||""}</div>
+    ${post.hashtags ? `<div class="hashtags-row">${post.hashtags}</div>` : ""}
+    <div class="date-row">${fmtDate(post.fecha)}${post.cancion ? " · ♪ "+post.cancion : ""}</div>
+  `;
+
+  overlay.classList.add("open");
+
+  const track = document.getElementById("track");
+  const dots = card.querySelectorAll(".dot");
+  track.addEventListener("scroll", ()=>{
+    const i = Math.round(track.scrollLeft / track.clientWidth);
+    dots.forEach((d,di)=>d.classList.toggle("active", di===i));
+  });
+}
+
+document.getElementById("closeBtn").addEventListener("click", ()=>{
+  document.getElementById("overlay").classList.remove("open");
+});
+document.getElementById("overlay").addEventListener("click", (e)=>{
+  if(e.target.id==="overlay") e.currentTarget.classList.remove("open");
+});
+
+init();
+</script>
+</body>
+</html>

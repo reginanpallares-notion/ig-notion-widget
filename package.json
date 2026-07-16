@@ -1,0 +1,9 @@
+{
+  "name": "ig-notion-widget",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulador de feed de Instagram conectado en vivo a una Content Database de Notion",
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}
